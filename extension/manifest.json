@@ -1,0 +1,50 @@
+{
+  "manifest_version": 3,
+  "name": "MS Downloader",
+  "version": "2.5",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAuBLChoc/mmXxnQLt+JVn/TIEGdDwOV2dh6nQ6+5OMMLM6BD8AOVgEnpXKVfTHnQ3dnT+XFL9t12gF1f0NTBUpaVQTajVxHeHGGLlTrG96133inMW73tahLOY54c/5VWot6JvOEnhOnqQrcFCHcGNr2lJN3Z6QhvBNSdY7XJKwTAnK+ccML9fxFr0MD9XX/DDhaFTGtB9kye+g+/Pg7IK+dOpgJR3uzWg0TNWUIt3odeCxF1YY8SGr5UI3JY9bmDVQwba2zccQOs4lI/tPePAx0xRwHG/qicxS6X+SnsIE/AQTuPLPyQYU0cq2q6oauMpiyz4/fYFVjeYquLulQ5QewIDAQAB",
+  "description": "Adds a sleek dark floating download card to videos and music on any website (no account or cookies required).",
+  "permissions": [
+    "nativeMessaging",
+    "storage",
+    "tabs",
+    "contextMenus",
+    "webRequest"
+  ],
+  "host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "MS Downloader",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": true
+    }
+  ]
+}

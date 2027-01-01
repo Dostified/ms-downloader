@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Build & Release Outputs (keep large binaries out of Git)
+build/
+dist/
+vendor/
+*.spec
+*.exe
+
+# Local App State & Secrets
+config.json
+downloads.db
+*.part
+cookies.txt
+*.log
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Android Build Outputs
+android/.gradle/
+android/build/
+android/app/build/
+android/app/release/
+android/local.properties
+*.apk
+*.aab
+*.jks
+*.keystore
+keystore.properties

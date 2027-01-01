@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>MS Downloader</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="brand">
+      <img src="icons/icon32.png" alt="MS Downloader" width="22" height="22" />
+      <span>MS Downloader</span>
+    </div>
+    <button id="btn-open-app" class="btn-ghost" title="Open desktop app">Open App</button>
+  </header>
+
+  <div id="status-bar" class="status-bar status-checking">
+    <span class="dot"></span>
+    <span id="status-text">Checking desktop app...</span>
+  </div>
+
+  <section class="section">
+    <div class="section-head">Detected on this tab</div>
+    <div id="video-list" class="video-list">
+      <div class="empty">Play or open a YouTube or direct HTML5 video to detect it here.</div>
+    </div>
+  </section>
+
+  <details class="setup">
+    <summary>Browser Connection / Pairing</summary>
+    <div class="setup-body">
+      <div class="field">
+        <label>Extension ID (for Native Messaging)</label>
+        <div class="row">
+          <input id="ext-id" type="text" readonly />
+          <button id="btn-copy-id" class="btn-small">Copy</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Optional Pairing Token (Direct Loopback)</label>
+        <div class="row">
+          <input id="pairing-token" type="password" placeholder="Paste token from MS Downloader" />
+          <button id="btn-save-pair" class="btn-small">Save</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Local Port</label>
+        <input id="bridge-port" type="number" min="1024" max="65535" value="45821" />
+      </div>
+      <div id="setup-msg" class="hint"></div>
+    </div>
+  </details>
+
+  <script src="popup.js"></script>
+</body>
+</html>
