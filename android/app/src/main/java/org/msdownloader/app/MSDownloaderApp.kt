@@ -163,15 +163,10 @@ fun MSDownloaderRoot(
 
     // Automatically check GitHub Releases for a newer .apk once on launch
     LaunchedEffect(Unit) {
-        val repo = prefs.getString("github_repo", BuildConfig.GITHUB_REPO)
-            .orEmpty()
-            .ifBlank { BuildConfig.GITHUB_REPO }
-        if (repo.isNotBlank()) {
-            val info = UpdateChecker.checkLatestApk(repo, BuildConfig.VERSION_NAME)
-            if (info.available) {
-                pendingUpdateInfo = info
-                showUpdateDialog = true
-            }
+        val info = UpdateChecker.checkLatestApk(BuildConfig.GITHUB_REPO, BuildConfig.VERSION_NAME)
+        if (info.available) {
+            pendingUpdateInfo = info
+            showUpdateDialog = true
         }
     }
 
@@ -448,11 +443,7 @@ fun MSDownloaderRoot(
 
         if (showUpdateDialog) {
             GitHubUpdateDialog(
-                initialRepo = prefs.getString("github_repo", BuildConfig.GITHUB_REPO)
-                    .orEmpty()
-                    .ifBlank { BuildConfig.GITHUB_REPO },
                 preloadedUpdate = pendingUpdateInfo,
-                onSaveRepo = { prefs.edit().putString("github_repo", it).apply() },
                 onDismiss = { showUpdateDialog = false },
             )
         }
@@ -1382,20 +1373,18 @@ private fun FormatGridChip(
 
 @Composable
 private fun GitHubUpdateDialog(
-    initialRepo: String,
     preloadedUpdate: AndroidUpdateInfo? = null,
-    onSaveRepo: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var repo by remember { mutableStateOf(initialRepo) }
+    val repo = BuildConfig.GITHUB_REPO
     var statusText by remember {
         mutableStateOf(
             if (preloadedUpdate?.available == true) {
                 "Update available: ${preloadedUpdate.latestVersion} (${preloadedUpdate.assetName})"
             } else {
-                "Android v${BuildConfig.VERSION_NAME}"
+                "Checking GitHub Releases..."
             },
         )
     }
@@ -1404,6 +1393,22 @@ private fun GitHubUpdateDialog(
     var dlProgress by remember { mutableStateOf(0f) }
     var updateInfo by remember { mutableStateOf<AndroidUpdateInfo?>(preloadedUpdate) }
 
+    // Automatically check as soon as user taps Update — never asks for a URL!
+    LaunchedEffect(Unit) {
+        if (updateInfo?.available != true) {
+            checking = true
+            statusText = "Checking GitHub Releases..."
+            val info = UpdateChecker.checkLatestApk(repo, BuildConfig.VERSION_NAME)
+            checking = false
+            updateInfo = info
+            statusText = when {
+                info.error.isNotBlank() -> info.error
+                info.available -> "Update available: ${info.latestVersion} (${info.assetName})"
+                else -> "You're up to date (v${BuildConfig.VERSION_NAME})"
+            }
+        }
+    }
+
     Dialog(onDismissRequest = onDismiss) {
         ThemedCard(
             modifier = Modifier.fillMaxWidth(),
@@ -1411,29 +1416,28 @@ private fun GitHubUpdateDialog(
             elevation = 10.dp,
             contentPadding = 14.dp,
         ) {
-            CardHeading("GitHub Updates (Android)")
-            Text("Fetches .apk releases only (ignores Windows .exe).", color = MsLight.TextMuted, fontSize = 11.sp)
-            Spacer(modifier = Modifier.height(8.dp))
-            OutlinedTextField(
-                value = repo,
-                onValueChange = { repo = it },
-                label = { Text("GitHub Repo (owner/repo)") },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(10.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = MsLight.Accent,
-                    unfocusedBorderColor = MsLight.CardBorder,
-                    focusedContainerColor = MsLight.InputSurface,
-                    unfocusedContainerColor = MsLight.InputSurface,
-                    focusedTextColor = MsLight.TextPrimary,
-                    unfocusedTextColor = MsLight.TextPrimary,
-                ),
+            CardHeading("App Updates")
+            Text(
+                text = "Current version: v${BuildConfig.VERSION_NAME}",
+                color = MsLight.TextMuted,
+                fontSize = 11.sp,
             )
-            Spacer(modifier = Modifier.height(6.dp))
-            Text(statusText, color = MsLight.TextSecondary, fontSize = 11.5.sp)
+            Spacer(modifier = Modifier.height(8.dp))
+            if (checking) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    CircularProgressIndicator(
+                        color = MsLight.Accent,
+                        strokeWidth = 2.dp,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(statusText, color = MsLight.TextSecondary, fontSize = 12.sp)
+                }
+            } else {
+                Text(statusText, color = MsLight.TextSecondary, fontSize = 12.sp)
+            }
             if (downloading) {
-                Spacer(modifier = Modifier.height(6.dp))
+                Spacer(modifier = Modifier.height(8.dp))
                 LinearProgressIndicator(
                     progress = { dlProgress },
                     modifier = Modifier.fillMaxWidth(),
@@ -1441,7 +1445,7 @@ private fun GitHubUpdateDialog(
                     trackColor = MsLight.CardPressed,
                 )
             }
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(12.dp))
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 TextButton(onClick = onDismiss) { Text("Close", color = MsLight.TextSecondary) }
                 if (updateInfo?.available == true) {
@@ -1472,7 +1476,6 @@ private fun GitHubUpdateDialog(
                     Button(
                         enabled = !checking,
                         onClick = {
-                            onSaveRepo(repo.trim())
                             checking = true
                             statusText = "Checking GitHub Releases..."
                             scope.launch {
@@ -1482,7 +1485,7 @@ private fun GitHubUpdateDialog(
                                 statusText = when {
                                     info.error.isNotBlank() -> info.error
                                     info.available -> "Update available: ${info.latestVersion} (${info.assetName})"
-                                    else -> "Up to date (v${BuildConfig.VERSION_NAME})"
+                                    else -> "You're up to date (v${BuildConfig.VERSION_NAME})"
                                 }
                             }
                         },
@@ -1491,7 +1494,7 @@ private fun GitHubUpdateDialog(
                     ) {
                         Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(15.dp))
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text("Check", fontWeight = FontWeight.Bold)
+                        Text("Check Again", fontWeight = FontWeight.Bold)
                     }
                 }
             }

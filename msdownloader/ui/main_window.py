@@ -12,7 +12,7 @@ from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 from typing import Callable
 
-from msdownloader import __app_name__, __version__
+from msdownloader import __app_name__, __github_repo__, __version__
 from msdownloader.browser_setup import (
     detect_browsers,
     get_chromium_extension_dir,
@@ -813,43 +813,28 @@ class MainWindow:
         ).pack(anchor="w", pady=(0, 3))
         tk.Label(
             upd,
-            text="Check your GitHub Releases repository for newer Windows installers (.exe only — ignores Android .apk files) and verify SHA-256 digests when provided.",
+            text=f"Checks {__github_repo__} automatically for newer Windows installers (.exe only — ignores Android .apk files) and verifies SHA-256 digests when provided.",
             bg=theme.SURFACE,
             fg=theme.MUTED,
             wraplength=760,
             justify="left",
             font=(theme.FONT_FAMILY, 8),
-        ).pack(anchor="w", pady=(0, 6))
+        ).pack(anchor="w", pady=(0, 8))
 
         urow = tk.Frame(upd, bg=theme.SURFACE)
         urow.pack(fill="x", pady=(0, 6))
-        tk.Label(
-            urow, text="GitHub repo (owner/repo):", bg=theme.SURFACE, fg=theme.TEXT_SOFT, font=(theme.FONT_FAMILY, 8)
-        ).pack(side="left", padx=(0, 8))
-        self._set_repo_var = tk.StringVar(value=cfg.github_repo)
-        tk.Entry(
-            urow,
-            textvariable=self._set_repo_var,
-            bg=theme.SIDEBAR_BG,
-            fg=theme.TEXT,
-            insertbackground=theme.TEXT,
-            relief="flat",
-            highlightthickness=1,
-            highlightbackground=theme.BORDER,
-            font=("Consolas", 9),
-        ).pack(side="left", fill="x", expand=True, ipady=4, padx=(0, 8))
         self._btn_check_update = theme.make_button(
-            urow, "Check for Updates", self._check_github_update, variant="primary", padx=12, pady=5
+            urow, "Check for Updates", self._check_github_update, variant="primary", padx=14, pady=5
         )
         self._btn_check_update.pack(side="left", padx=(0, 6))
         self._btn_install_update = theme.make_button(
-            urow, "Download & Install", self._download_and_install_update, variant="success", padx=12, pady=5
+            urow, "Download & Install", self._download_and_install_update, variant="success", padx=14, pady=5
         )
         self._pending_update = None
 
         self._update_status_lbl = tk.Label(
             upd,
-            text="Enter your GitHub repo (e.g. yourname/ms-downloader) to enable direct GitHub updates.",
+            text=f"Current version: v{__version__} · Ready to check GitHub Releases.",
             bg=theme.SURFACE,
             fg=theme.MUTED,
             wraplength=760,
@@ -1297,7 +1282,7 @@ class MainWindow:
         dialog = bool(self._set_dialog_var.get())
         card = bool(self._set_card_var.get())
         startup = bool(self._set_startup_var.get())
-        repo = self._set_repo_var.get().strip() if hasattr(self, "_set_repo_var") else self._cfg_mgr.config.github_repo
+        repo = __github_repo__
 
         self._cfg_mgr.update(
             download_dir=folder,
@@ -1429,7 +1414,7 @@ class MainWindow:
 
     # ── GitHub Releases Updater Actions ─────────────────────────────────
     def _check_github_update(self) -> None:
-        repo = self._set_repo_var.get().strip()
+        repo = __github_repo__
         self._cfg_mgr.update(github_repo=repo)
         self._pending_update = None
         self._btn_install_update.pack_forget()
